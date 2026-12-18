@@ -22,9 +22,11 @@ bash setup.sh
 
 Desktop setup requires an Ubuntu 22.04 GNOME session (Ubuntu Desktop, amd64 for
 the two vendor applications). System package installation and the lid policy use
-sudo. Log out and back in after setup and reboot when convenient to apply all
-system settings. The script exits on an installation error. Correct the error
-and rerun the same command.
+sudo. Close Kate before applying the desktop dotfiles. The script exits on an
+installation error. Correct the error and rerun the same command.
+
+**Log out and back in after setup to activate the GNOME extensions and settings.**
+Reboot when convenient to apply the system lid settings.
 
 | Command | Purpose |
 | --- | --- |
@@ -34,7 +36,7 @@ and rerun the same command.
 | `bash setup.sh --skip-vendor-apps` | Desktop setup without the Chrome/Slack downloads. |
 | `bash setup.sh --upgrade` | Also upgrade currently installed APT packages. |
 | `bash setup.sh --ssh-key` | Also create a missing Ed25519 user key, prompting for a passphrase, and print the public key for manual registration. |
-| `bash quick.sh` | Install only the portable dotfile defaults (no sudo, requires Git). Use `--headless` for shell and Git defaults only. |
+| `bash quick.sh` | Install only the portable dotfiles (no sudo; requires Git and, for Kate, `libkf5config-bin`). Use `--headless` for shell and Git defaults only. |
 
 Options can be combined. `--skip-dotfiles` works with either profile. Success
 returns 0, invalid options return 2, and setup failures return a nonzero status.
@@ -57,10 +59,13 @@ running the desktop profile again.
 - Git defaults to `main` for new repositories. The installer sets that preference
   in the user's Git configuration, leaving other existing settings in place.
   Configure your own `user.name` and `user.email` with Git.
-- Kate uses the preference template on first setup. Existing Kate settings are
-  retained locally, including existing settings reached through a legacy
-  symlink. The template includes word wrap, line numbers, theme and printing
-  preferences. Search history and runtime window geometry remain local.
+- Kate applies the preference template on every desktop setup. The installer
+  uses KDE's configuration tools to update the managed keys while retaining
+  local search history, runtime window geometry and other unmanaged settings.
+  It backs up previous values when preferences change, including configurations
+  reached through a legacy symlink. Close Kate before running
+  `bash quick.sh`, then open it to apply the theme, line numbers, indentation,
+  word wrap and printing preferences.
 - Put private shell values, host/device aliases, and overrides in
   `~/.config/ubuntu-setup/bash-local` (or under `$XDG_CONFIG_HOME`).
   See [the example](docs/bash-local.example). The shared Bash startup sources it
@@ -125,7 +130,8 @@ owned by this old installer and no longer needed.
 ## Verification and recovery
 
 Run the offline verification from a clean Ubuntu 22.04 checkout as a regular
-user.
+user. The checks use the KDE configuration tools (`libkf5config-bin`) and
+`glib-compile-schemas` (`libglib2.0-bin`), installed by the desktop profile.
 
 ```bash
 bash tests/smoke.sh
@@ -141,9 +147,10 @@ scope of the available checks.
 
 To reverse changes on a provisioned machine:
 
-- Restore the previous Bash files from the printed backup directory. Remove
-  only the symlinks created by this repository before restoring those files.
-  Git and Kate now maintain regular local configuration files.
+- Restore the previous Bash or Kate files from the printed backup directory.
+  Remove only the Bash symlinks created by this repository before restoring
+  those shell files. Close Kate before restoring its backed-up `katerc`.
+  Git and Kate maintain regular local configuration files.
 - Inspect the GNOME snapshot in the printed GNOME backup directory. Use
   `dconf load /org/gnome/ < path/to/gnome.conf` to restore previous recorded
   values and the schema backups to restore the matching extension files,

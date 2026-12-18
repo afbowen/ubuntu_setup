@@ -70,7 +70,7 @@ if $headless; then
 else
     sudo apt-get install -y gnome-tweaks gnome-shell-extensions \
         gnome-shell-extension-prefs gnome-shell-extension-manager \
-        kate numlockx putty v4l-utils dconf-cli libglib2.0-bin
+        kate libkf5config-bin numlockx putty v4l-utils dconf-cli libglib2.0-bin
 
     if $vendor_apps; then
         # Vendor installers are downloaded into a private temporary directory.
@@ -126,5 +126,11 @@ if $dotfiles; then
     echo "Open a new shell to load the dotfiles."
 fi
 if ! $headless; then
-    echo "Log out and back in for GNOME settings. Reboot at your convenience for lid settings."
+    printf '\n'
+    if [[ -t 1 ]]; then
+        printf '\033[1m%s\033[0m\n' "Log out and back in to activate the GNOME extensions and settings."
+    else
+        printf '%s\n' "Log out and back in to activate the GNOME extensions and settings."
+    fi
+    echo "Reboot at your convenience for lid settings."
 fi

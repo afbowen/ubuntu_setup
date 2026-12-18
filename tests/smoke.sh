@@ -22,10 +22,34 @@ export COMMAND_LOG="$temp_dir/commands.log"
 mkdir -p "$HOME/.config" "$temp_dir/bin"
 touch "$COMMAND_LOG"
 
+# The fixture home is isolated from Kate running in the operator's session.
+cat > "$temp_dir/bin/pgrep" <<'FAKE'
+#!/bin/bash
+[[ "${KATE_RUNNING_FOR_TEST:-false}" == true ]]
+FAKE
+chmod +x "$temp_dir/bin/pgrep"
+export PATH="$temp_dir/bin:$PATH"
+
 # A pre-existing symlink to Git or Kate settings must become private local data.
 printf 'previous rc\n' > "$HOME/.bashrc"
 printf '[user]\n\tname = Fixture User\n' > "$temp_dir/gitconfig"
-printf '[General]\nexisting setting=true\n' > "$temp_dir/katerc"
+cat > "$temp_dir/katerc" <<'KATE'
+[General]
+existing setting=true
+
+[KTextEditor View]
+Line Numbers=false
+Dynamic Word Wrap=true
+
+[KTextEditor Renderer]
+Color Theme=Breeze Light
+
+[KTextEditor::Search]
+Search History=local-fixture-history
+
+[Printing][HeaderFooter]
+FooterEnabled=false
+KATE
 ln -s "$temp_dir/gitconfig" "$HOME/.gitconfig"
 ln -s "$temp_dir/katerc" "$HOME/.config/katerc"
 printf 'unrelated\n' > "$HOME/.config/unrelated"
@@ -35,14 +59,37 @@ bash quick.sh
 [[ ! -L "$HOME/.gitconfig" && ! -L "$HOME/.config/katerc" ]]
 [[ "$(git config --global user.name)" == "Fixture User" ]]
 [[ "$(git config --global init.defaultBranch)" == main ]]
-cmp "$HOME/.config/katerc" "$temp_dir/katerc"
+# The managed settings should be applied even to an existing Kate config.
+[[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group General --key 'existing setting')" == true ]]
+[[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor View' --key 'Line Numbers')" == true ]]
+[[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor View' --key 'Dynamic Word Wrap')" == false ]]
+[[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor Renderer' --key 'Color Theme')" == 'Breeze Dark' ]]
+[[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor Document' --key 'Indentation Width')" == 4 ]]
+[[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor::Search' --key 'Search History')" == local-fixture-history ]]
+[[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group Printing --group HeaderFooter --key FooterEnabled)" == true ]]
 [[ "$(cat "$HOME/.config/unrelated")" == unrelated ]]
 backup_dirs=("$HOME"/.ubuntu-setup-backup.*)
 [[ "${#backup_dirs[@]}" == 1 ]]
 [[ "$(cat "${backup_dirs[0]}/.bashrc")" == "previous rc" ]]
+cmp "${backup_dirs[0]}/katerc" "$temp_dir/katerc"
 bash quick.sh
 backup_dirs=("$HOME"/.ubuntu-setup-backup.*)
 [[ "${#backup_dirs[@]}" == 1 ]]
+
+# Apply the template again after a regular local config is customized.
+kwriteconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor View' --key 'Line Numbers' false
+kwriteconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor::Search' --key 'Search History' 'new-local-history'
+bash quick.sh
+[[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor View' --key 'Line Numbers')" == true ]]
+[[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor::Search' --key 'Search History')" == new-local-history ]]
+backup_dirs=("$HOME"/.ubuntu-setup-backup.*)
+[[ "${#backup_dirs[@]}" == 2 ]]
+
+# Running Kate can overwrite its configuration when it exits.
+if KATE_RUNNING_FOR_TEST=true bash quick.sh >/dev/null 2>&1; then
+    echo "Setup accepted a running Kate instance" >&2
+    exit 1
+fi
 
 # Fake all privileged and desktop interactions. Unexpected sudo commands fail.
 cat > "$temp_dir/bin/sudo" <<'FAKE'
@@ -99,7 +146,6 @@ GEXT
 chmod +x "$3/bin/python" "$3/bin/gnome-extensions-cli"
 FAKE
 chmod +x "$temp_dir/bin/"*
-export PATH="$temp_dir/bin:$PATH"
 
 # Headless setup should skip all graphical and vendor installation commands.
 export HOME="$temp_dir/headless"
@@ -132,7 +178,9 @@ export DBUS_SESSION_BUS_ADDRESS="unix:path=$temp_dir/fake-bus"
 export WAYLAND_DISPLAY=wayland-fake
 export XDG_SESSION_TYPE=wayland
 mkdir -p "$HOME"
-bash setup.sh --skip-vendor-apps
+desktop_output="$(bash setup.sh --skip-vendor-apps)"
+printf '%s\n' "$desktop_output"
+grep -Fxq "Log out and back in to activate the GNOME extensions and settings." <<< "$desktop_output"
 [[ -f "$HOME/.config/katerc" && ! -L "$HOME/.config/katerc" ]]
 [[ -f "$HOME/.config/systemd/user/set-numlock.service" ]]
 [[ -f "$HOME/.putty/sessions/esp" ]]
