@@ -1,0 +1,10 @@
+[Unit]
+Description=Enable Num Lock via GNOME settings
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/gsettings set org.gnome.desktop.peripherals.keyboard numlock-state true
+
+[Install]
+WantedBy=graphical-session.target

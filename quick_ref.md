@@ -1,26 +1,13 @@
-# Quick References
+# Quick references
 
-## Common Git Branch Prefixes
-`feat/`: new features
+Use the branch prefixes in the pinned [Engineering Standards](https://github.com/afbowen/eng-standards/blob/de3c731838d6cc3e82a652cc644ce46419c6dba8/STANDARDS.md#git-and-review).
 
-`fix/`: bug fixes
-
-`chorse/`: maintenance tasks (e.g. build scripts, deps)
-
-`docs/`: documentation changes
-
-`refactor/`: code refactoring (no feature/bug changes)
-
-`test/`: adding or updating tests
-
-`perf/`: performance improvements
-
-`ci/`: changes to CI/CD pipelines
-
-`build/`: changes affecting the build system
-
-`style/`: code style (formatting, no logic changes)
-
-`hotfix/` urgent bug fix for production
-
-`release/`: preparation for a new release
+| Prefix | Purpose |
+| --- | --- |
+| `feat/` | New functionality |
+| `fix/` | Bug fixes |
+| `docs/` | Documentation |
+| `refactor/` | Internal restructuring |
+| `test/` | Testing and verification |
+| `chore/` | Maintenance |
+| `infra/` | Infrastructure and provisioning |

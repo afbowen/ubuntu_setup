@@ -1,8 +1,12 @@
-[TESTED WORKING] create_gui_venv.sh
-[TESTED UNKNOWN]force_numlock.sh
-[TESTED WORKING]gui_requirements.txt
-[TESTED UNKNOWN]install_esp_arduino.sh
-[TESTED UNKNOWN]install_esp_idf.sh
-[TESTED WORKING]install_python_venv_3_7.sh
-[TESTED UNKNOWN]set_deep_suspend.sh
-[TESTED UNKNOWN]setup_legacy_screenshot.sh
+Run bash tests/smoke.sh from a regular-user Ubuntu 22.04 checkout.
+
+Covered offline:
+- setup.sh option parsing and headless/desktop command plans with fakes
+- quick.sh isolated home, preservation of existing config, repeat execution
+- Bash syntax, checked-in GNOME schemas, Num Lock systemd user unit
+
+Requires a separate authorized target:
+- APT and external vendor/PyPI package installation
+- GNOME extensions, dock, login Num Lock and classic screenshot behavior
+- ESP-IDF, Arduino and Python dependency installations
+- Suspend and reboot behavior, serial, CAN, webcam or other physical I/O

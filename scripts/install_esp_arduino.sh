@@ -1,40 +1,45 @@
 #!/bin/bash
+set -euo pipefail
 
-# Set USB permissions to allow serial companion (overwrite file if it exists)
-USB_RULES_FILE="/etc/udev/rules.d/50-myusb.rules"
-echo 'KERNEL=="ttyUSB[0-9]*",MODE="0666"' > "$USB_RULES_FILE"
-echo 'KERNEL=="ttyACM[0-9]*",MODE="0666"' >> "$USB_RULES_FILE"
+if (( EUID == 0 )); then
+    echo "Run as your development user." >&2
+    exit 1
+fi
 
+sudo apt-get update
+sudo apt-get install -y curl ca-certificates python3-serial
 
-# ARDUINO CLI #
-
-# Retrieve Arduino CLI
-wget -qO arduino-cli.tar.gz https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Linux_64bit.tar.gz
-
-# Extract Arduino CLI to /usr/local/bin
-sudo tar xf arduino-cli.tar.gz -C /usr/local/bin arduino-cli
-
-# Check Arduino CLI version to verify install
+# Keep the installed CLI if present so existing projects keep their toolchain.
+if ! command -v arduino-cli >/dev/null; then
+    version=1.2.2
+    case "$(dpkg --print-architecture)" in
+        amd64) platform=Linux_64bit ;;
+        arm64) platform=Linux_ARM64 ;;
+        *) echo "Unsupported architecture." >&2; exit 1 ;;
+    esac
+    archive="arduino-cli_${version}_${platform}.tar.gz"
+    base_url="https://github.com/arduino/arduino-cli/releases/download/v$version"
+    download_dir="$(mktemp -d)"
+    trap 'rm -rf -- "$download_dir"' EXIT
+    (
+        cd "$download_dir"
+        curl --fail --location --remote-name "$base_url/$archive"
+        curl --fail --location --remote-name "$base_url/${version}-checksums.txt"
+        awk -v name="$archive" '$2 == name || $2 == "*" name' "${version}-checksums.txt" | sha256sum --check -
+        tar xf "$archive" arduino-cli
+        sudo install -m 0755 arduino-cli /usr/local/bin/arduino-cli
+    )
+fi
 arduino-cli version
 
-# Remove Arduino CLI install archive
-rm -rf arduino-cli.tar.gz
-
-# Set up configuration file
-arduino-cli config init
-
-# Add ESP32 package link to Arduino CLI config .yaml
-ARDUINO_CFG_FILE="/home/$USER/.arduino15/arduino-cli.yaml"
-cat <<EOL > "$ARDUINO_CFG_FILE"
-board_manager:
-  additional_urls:
-   - https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
-EOL
-
-# Install ESP32 packages
+# Add the board index without overwriting other board manager settings.
+url=https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+config="$(arduino-cli config dump)"
+if [[ "$config" != *"$url"* ]]; then
+    arduino-cli config add board_manager.additional_urls "$url"
+fi
 arduino-cli core update-index
-arduino-cli board listall
 arduino-cli core install esp32:esp32@2.0.6
-
-# Install `pyserial` (required for ESP32 to build and upload)
-pip3 install pyserial
+# Ubuntu serial device permissions normally use the dialout group.
+sudo usermod -aG dialout "$(id -un)"
+echo "Log out and back in for serial access. Flashing hardware is a separate operation."
