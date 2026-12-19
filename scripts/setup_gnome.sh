@@ -12,9 +12,9 @@ backup_dir="$(mktemp -d "$HOME/.ubuntu-setup-gnome.XXXXXX")"
 dconf dump /org/gnome/ > "$backup_dir/gnome.conf"
 echo "GNOME settings saved in $backup_dir/gnome.conf"
 
-dconf load /org/gnome/desktop/wm/keybindings/ < "$REPO_DIR/my-dconf-backups/desktop-wm-keybindings.conf"
-dconf load /org/gnome/shell/keybindings/ < "$REPO_DIR/my-dconf-backups/shell-keybindings.conf"
-dconf load /org/gnome/shell/extensions/dash-to-dock/ < "$REPO_DIR/my-dconf-backups/shell-extensions-dash-to-dock-keybindings.conf"
+dconf load /org/gnome/desktop/wm/keybindings/ < "$REPO_DIR/config/gnome/keybindings/desktop-wm-keybindings.conf"
+dconf load /org/gnome/shell/keybindings/ < "$REPO_DIR/config/gnome/keybindings/shell-keybindings.conf"
+dconf load /org/gnome/shell/extensions/dash-to-dock/ < "$REPO_DIR/config/gnome/keybindings/shell-extensions-dash-to-dock-keybindings.conf"
 
 # Keep the extension manager isolated from system Python and other projects.
 venv="$HOME/.local/share/ubuntu-setup/gnome-extensions"
@@ -33,7 +33,7 @@ install_extension() {
         return 1
     fi
     cp -- "$schema_dir/$schema" "$backup_dir/$schema"
-    cp -- "$REPO_DIR/gnome_extensions/$schema" "$schema_dir/$schema"
+    cp -- "$REPO_DIR/config/gnome/extensions/$schema" "$schema_dir/$schema"
     if ! glib-compile-schemas --strict "$schema_dir"; then
         cp -- "$backup_dir/$schema" "$schema_dir/$schema"
         glib-compile-schemas --strict "$schema_dir"

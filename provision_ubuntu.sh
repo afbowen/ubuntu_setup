@@ -94,11 +94,11 @@ else
     bash "$SCRIPT_DIR/scripts/setup_gnome.sh"
 
     # Use a drop-in so the distribution and other administrator settings survive.
-    sudo install -D -m 0644 "$SCRIPT_DIR/etc/systemd/logind.conf" \
+    sudo install -D -m 0644 "$SCRIPT_DIR/config/systemd/logind.conf.d/90-ubuntu-setup.conf" \
         /etc/systemd/logind.conf.d/90-ubuntu-setup.conf
 
     mkdir -p "$HOME/.putty/sessions"
-    for session in "$SCRIPT_DIR"/pkg_cfg/putty/sessions/*; do
+    for session in "$SCRIPT_DIR"/config/putty/sessions/*; do
         target="$HOME/.putty/sessions/$(basename "$session")"
         if [[ ! -e "$target" && ! -L "$target" ]]; then
             cp -- "$session" "$target"

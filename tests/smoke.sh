@@ -4,11 +4,11 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_DIR"
 
-for file in provision_ubuntu.sh install_dotfiles.sh setup.sh quick.sh scripts/*.sh tests/*.sh dotfiles/bash/.bash*; do
+for file in provision_ubuntu.sh install_dotfiles.sh scripts/*.sh tests/*.sh dotfiles/bash/.bash*; do
     bash -n "$file"
 done
-glib-compile-schemas --strict --dry-run gnome_extensions
-systemd-analyze --user verify systemd/user/set-numlock.service
+glib-compile-schemas --strict --dry-run config/gnome/extensions
+systemd-analyze --user verify config/systemd/user/set-numlock.service
 
 temp_dir="$(mktemp -d)"
 trap 'rm -rf -- "$temp_dir"' EXIT
@@ -72,7 +72,7 @@ backup_dirs=("$HOME"/.ubuntu-setup-backup.*)
 [[ "${#backup_dirs[@]}" == 1 ]]
 [[ "$(cat "${backup_dirs[0]}/.bashrc")" == "previous rc" ]]
 cmp "${backup_dirs[0]}/katerc" "$temp_dir/katerc"
-bash quick.sh
+bash install_dotfiles.sh
 backup_dirs=("$HOME"/.ubuntu-setup-backup.*)
 [[ "${#backup_dirs[@]}" == 1 ]]
 
@@ -140,7 +140,7 @@ if [[ "$2" == install ]]; then
     esac
     dir="$HOME/.local/share/gnome-shell/extensions/$3/schemas"
     mkdir -p "$dir"
-    cp "$REPO_DIR/gnome_extensions/$schema" "$dir/$schema"
+    cp "$REPO_DIR/config/gnome/extensions/$schema" "$dir/$schema"
 fi
 GEXT
 chmod +x "$3/bin/python" "$3/bin/gnome-extensions-cli"
@@ -160,7 +160,7 @@ if grep -Eq 'gsettings|dconf|gnome|systemctl|chrome|slack|logind' "$COMMAND_LOG"
     echo "Headless setup invoked a desktop operation" >&2
     exit 1
 fi
-bash setup.sh --headless
+bash provision_ubuntu.sh --headless
 printf 'preserve\n' > "$temp_dir/standalone"
 export HOME="$temp_dir/skip"
 export XDG_CONFIG_HOME="$HOME/.config"
@@ -193,8 +193,8 @@ bash provision_ubuntu.sh --skip-vendor-apps
 [[ "$(grep -c 'gext --filesystem install putWindow@' "$COMMAND_LOG")" == 1 ]]
 
 # Verify explicit usage errors.
-[[ "$(bash setup.sh --help)" == "$(bash provision_ubuntu.sh --help)" ]]
-[[ "$(bash quick.sh --help)" == "$(bash install_dotfiles.sh --help)" ]]
+bash provision_ubuntu.sh --help >/dev/null
+bash install_dotfiles.sh --help >/dev/null
 if bash provision_ubuntu.sh --bad-argument >/dev/null 2>&1; then
     echo "Unknown setup argument accepted" >&2
     exit 1

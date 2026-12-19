@@ -38,8 +38,7 @@ Reboot when convenient to apply the system lid settings.
 | `bash provision_ubuntu.sh --ssh-key` | Also create a missing Ed25519 user key, prompting for a passphrase, and print the public key for manual registration. |
 | `bash install_dotfiles.sh` | Install only the portable dotfiles (no sudo; requires Git and, for Kate, `libkf5config-bin`). Use `--headless` for shell and Git defaults only. |
 
-The original `setup.sh` and `quick.sh` commands remain available as aliases for
-`provision_ubuntu.sh` and `install_dotfiles.sh`. Options can be combined. `--skip-dotfiles` works with either profile. Success
+Options can be combined. `--skip-dotfiles` works with either profile. Success
 returns 0, invalid options return 2, and setup failures return a nonzero status.
 
 The default APT sources provide the Ubuntu packages. Chrome's existing stable
@@ -51,6 +50,21 @@ extensions are selected by the manager for the installed GNOME Shell version.
 The checked-in schema customizations came from the Ubuntu 22.04 GNOME 42 setup.
 After a major GNOME or extension upgrade, review the schema changes before
 running the desktop profile again.
+
+## Repository layout
+
+```text
+provision_ubuntu.sh   Machine provisioning
+install_dotfiles.sh   Per-user Bash, Git and Kate preferences
+config/
+    gnome/            Extension schemas and dconf keyboard shortcuts
+    putty/            Sample serial sessions
+    systemd/          System lid policy and user login unit
+dotfiles/             Bash links and Git/Kate configuration templates
+scripts/              Optional installers and provisioning helpers
+tests/                Offline checks and acceptance status
+docs/                 Private configuration example and provisioning notes
+```
 
 ## Dotfiles and private configuration
 
@@ -94,7 +108,7 @@ Num Lock at graphical login. On X11 it uses `numlockx`.
 | Put Windows (`putWindow@clemens.lab21.org`) | Keyboard-based tiling, including Super+W/A/S/D. |
 | Workspace Matrix (`wsmatrix@martin.zurowietz.de`) | Two-dimensional workspaces. |
 
-The files in `my-dconf-backups/` modify the stock shortcuts to avoid conflicts
+The files in `config/gnome/keybindings/` modify the stock shortcuts to avoid conflicts
 with Put Windows. Super+A and Super+S are freed from the application view and
 overview, Super+D is freed from Show Desktop (Ctrl+Super+D remains), and the
 dock shortcut is reassigned to Super+backtick. The desktop profile applies
@@ -143,7 +157,7 @@ homes, the headless and GNOME provisioning paths using fake privileged and
 desktop commands, Bash syntax, schema compilation and the user unit.
 Real package downloads, GNOME session behavior, toolchain installations,
 reboot, suspend, and physical hardware require an authorized target and
-separate verification. The [test status](scripts/TEST_LIST.txt) records the
+separate verification. The [test status](tests/README.md) records the
 scope of the available checks.
 
 To reverse changes on a provisioned machine:
@@ -178,4 +192,4 @@ reconciliation avoids a simultaneous migration of all the optional tools.
 
 See [provisioning standards findings](docs/provisioning-standards.md) for
 candidate common conventions across laptops, servers and engineering hosts.
-The [quick reference](quick_ref.md) follows the shared Git workflow.
+The [quick reference](docs/git-quick-reference.md) follows the shared Git workflow.
