@@ -18,7 +18,7 @@ Run `bash tests/smoke.sh` from a regular-user Ubuntu 22.04 checkout.
 
 ## Reported desktop acceptance
 
-Ubuntu 22.04 · 2026-12-18 · revision `0f4027c`
+Ubuntu 22.04 · 2026-12-18 · revision `7c71900` (privacy-sanitized equivalent of the tested revision)
 
 - Pass: window controls, dock, Put Windows and Workspace Matrix after relogin.
 - Pass: dark mode in applications; GNOME Settings refreshed its appearance
