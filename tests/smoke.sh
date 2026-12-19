@@ -4,7 +4,7 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_DIR"
 
-for file in setup.sh quick.sh scripts/*.sh tests/*.sh dotfiles/bash/.bash*; do
+for file in provision_ubuntu.sh install_dotfiles.sh setup.sh quick.sh scripts/*.sh tests/*.sh dotfiles/bash/.bash*; do
     bash -n "$file"
 done
 glib-compile-schemas --strict --dry-run gnome_extensions
@@ -53,7 +53,7 @@ KATE
 ln -s "$temp_dir/gitconfig" "$HOME/.gitconfig"
 ln -s "$temp_dir/katerc" "$HOME/.config/katerc"
 printf 'unrelated\n' > "$HOME/.config/unrelated"
-bash quick.sh
+bash install_dotfiles.sh
 [[ "$HOME/.bashrc" -ef "$REPO_DIR/dotfiles/bash/.bashrc" ]]
 [[ "$HOME/.bash_aliases" -ef "$REPO_DIR/dotfiles/bash/.bash_aliases" ]]
 [[ ! -L "$HOME/.gitconfig" && ! -L "$HOME/.config/katerc" ]]
@@ -79,14 +79,14 @@ backup_dirs=("$HOME"/.ubuntu-setup-backup.*)
 # Apply the template again after a regular local config is customized.
 kwriteconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor View' --key 'Line Numbers' false
 kwriteconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor::Search' --key 'Search History' 'new-local-history'
-bash quick.sh
+bash install_dotfiles.sh
 [[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor View' --key 'Line Numbers')" == true ]]
 [[ "$(kreadconfig5 --file "$HOME/.config/katerc" --group 'KTextEditor::Search' --key 'Search History')" == new-local-history ]]
 backup_dirs=("$HOME"/.ubuntu-setup-backup.*)
 [[ "${#backup_dirs[@]}" == 2 ]]
 
 # Running Kate can overwrite its configuration when it exits.
-if KATE_RUNNING_FOR_TEST=true bash quick.sh >/dev/null 2>&1; then
+if KATE_RUNNING_FOR_TEST=true bash install_dotfiles.sh >/dev/null 2>&1; then
     echo "Setup accepted a running Kate instance" >&2
     exit 1
 fi
@@ -152,7 +152,7 @@ export HOME="$temp_dir/headless"
 export XDG_CONFIG_HOME="$HOME/.config"
 export GIT_CONFIG_GLOBAL="$HOME/.gitconfig"
 mkdir -p "$HOME"
-bash setup.sh --headless --upgrade
+bash provision_ubuntu.sh --headless --upgrade
 [[ -d "$HOME/shared" && -L "$HOME/.bashrc" ]]
 [[ ! -e "$HOME/.config/katerc" ]]
 grep -q '^sudo apt-get upgrade -y$' "$COMMAND_LOG"
@@ -167,7 +167,7 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export GIT_CONFIG_GLOBAL="$HOME/.gitconfig"
 mkdir -p "$HOME"
 cp "$temp_dir/standalone" "$HOME/.bashrc"
-bash setup.sh --headless --skip-dotfiles
+bash provision_ubuntu.sh --headless --skip-dotfiles
 [[ "$(cat "$HOME/.bashrc")" == preserve && ! -e "$HOME/.gitconfig" ]]
 
 # A desktop install over a simulated graphical session. No vendor downloads.
@@ -178,7 +178,7 @@ export DBUS_SESSION_BUS_ADDRESS="unix:path=$temp_dir/fake-bus"
 export WAYLAND_DISPLAY=wayland-fake
 export XDG_SESSION_TYPE=wayland
 mkdir -p "$HOME"
-desktop_output="$(bash setup.sh --skip-vendor-apps)"
+desktop_output="$(bash provision_ubuntu.sh --skip-vendor-apps)"
 printf '%s\n' "$desktop_output"
 grep -Fxq "Log out and back in to activate the GNOME extensions and settings." <<< "$desktop_output"
 [[ -f "$HOME/.config/katerc" && ! -L "$HOME/.config/katerc" ]]
@@ -188,14 +188,14 @@ grep -q 'systemctl --user enable set-numlock.service' "$COMMAND_LOG"
 grep -q 'logind.conf.d/90-ubuntu-setup.conf' "$COMMAND_LOG"
 grep -q 'gext --filesystem install putWindow@' "$COMMAND_LOG"
 printf 'user PuTTY config\n' > "$HOME/.putty/sessions/esp"
-bash setup.sh --skip-vendor-apps
+bash provision_ubuntu.sh --skip-vendor-apps
 [[ "$(cat "$HOME/.putty/sessions/esp")" == "user PuTTY config" ]]
 [[ "$(grep -c 'gext --filesystem install putWindow@' "$COMMAND_LOG")" == 1 ]]
 
 # Verify explicit usage errors.
-bash setup.sh --help >/dev/null
-bash quick.sh --help >/dev/null
-if bash setup.sh --bad-argument >/dev/null 2>&1; then
+[[ "$(bash setup.sh --help)" == "$(bash provision_ubuntu.sh --help)" ]]
+[[ "$(bash quick.sh --help)" == "$(bash install_dotfiles.sh --help)" ]]
+if bash provision_ubuntu.sh --bad-argument >/dev/null 2>&1; then
     echo "Unknown setup argument accepted" >&2
     exit 1
 else

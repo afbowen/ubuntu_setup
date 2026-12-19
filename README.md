@@ -16,8 +16,8 @@ sudo apt-get install -y git
 mkdir -p ~/git
 git clone https://github.com/afbowen/ubuntu_setup.git ~/git/ubuntu_setup
 cd ~/git/ubuntu_setup
-bash setup.sh --help
-bash setup.sh
+bash provision_ubuntu.sh --help
+bash provision_ubuntu.sh
 ```
 
 Desktop setup requires an Ubuntu 22.04 GNOME session (Ubuntu Desktop, amd64 for
@@ -30,15 +30,16 @@ Reboot when convenient to apply the system lid settings.
 
 | Command | Purpose |
 | --- | --- |
-| `bash setup.sh` | Desktop packages, Chrome and Slack, dotfiles, GNOME settings, lid policy, PuTTY sessions and shared directory. |
-| `bash setup.sh --headless` | CLI packages, shell and Git defaults, and shared directory. Suitable over SSH. |
-| `bash setup.sh --headless --skip-dotfiles` | CLI packages and directories with the user's existing configuration. |
-| `bash setup.sh --skip-vendor-apps` | Desktop setup without the Chrome/Slack downloads. |
-| `bash setup.sh --upgrade` | Also upgrade currently installed APT packages. |
-| `bash setup.sh --ssh-key` | Also create a missing Ed25519 user key, prompting for a passphrase, and print the public key for manual registration. |
-| `bash quick.sh` | Install only the portable dotfiles (no sudo; requires Git and, for Kate, `libkf5config-bin`). Use `--headless` for shell and Git defaults only. |
+| `bash provision_ubuntu.sh` | Desktop packages, Chrome and Slack, dotfiles, GNOME settings, lid policy, PuTTY sessions and shared directory. |
+| `bash provision_ubuntu.sh --headless` | CLI packages, shell and Git defaults, and shared directory. Suitable over SSH. |
+| `bash provision_ubuntu.sh --headless --skip-dotfiles` | CLI packages and directories with the user's existing configuration. |
+| `bash provision_ubuntu.sh --skip-vendor-apps` | Desktop setup without the Chrome/Slack downloads. |
+| `bash provision_ubuntu.sh --upgrade` | Also upgrade currently installed APT packages. |
+| `bash provision_ubuntu.sh --ssh-key` | Also create a missing Ed25519 user key, prompting for a passphrase, and print the public key for manual registration. |
+| `bash install_dotfiles.sh` | Install only the portable dotfiles (no sudo; requires Git and, for Kate, `libkf5config-bin`). Use `--headless` for shell and Git defaults only. |
 
-Options can be combined. `--skip-dotfiles` works with either profile. Success
+The original `setup.sh` and `quick.sh` commands remain available as aliases for
+`provision_ubuntu.sh` and `install_dotfiles.sh`. Options can be combined. `--skip-dotfiles` works with either profile. Success
 returns 0, invalid options return 2, and setup failures return a nonzero status.
 
 The default APT sources provide the Ubuntu packages. Chrome's existing stable
@@ -54,7 +55,7 @@ running the desktop profile again.
 ## Dotfiles and private configuration
 
 - `dotfiles/bash` contains the Bash startup and generic shell, Git, ESP and CAN
-  helpers. `quick.sh` links the two exact files and backs up conflicts under
+  helpers. `install_dotfiles.sh` links the two exact files and backs up conflicts under
   `~/.ubuntu-setup-backup.*`.
 - Git defaults to `main` for new repositories. The installer sets that preference
   in the user's Git configuration, leaving other existing settings in place.
@@ -64,7 +65,7 @@ running the desktop profile again.
   local search history, runtime window geometry and other unmanaged settings.
   It backs up previous values when preferences change, including configurations
   reached through a legacy symlink. Close Kate before running
-  `bash quick.sh`, then open it to apply the theme, line numbers, indentation,
+  `bash install_dotfiles.sh`, then open it to apply the theme, line numbers, indentation,
   word wrap and printing preferences.
 - Put private shell values, host/device aliases, and overrides in
   `~/.config/ubuntu-setup/bash-local` (or under `$XDG_CONFIG_HOME`).
@@ -72,7 +73,7 @@ running the desktop profile again.
   on interactive login. Restrict its permissions with `chmod 600`.
 - Existing deployments that linked `~/.gitconfig` and
   `~/.config/katerc` into the old checkout should save copies of their
-  current configuration before switching revisions. `quick.sh` detaches
+  current configuration before switching revisions. `install_dotfiles.sh` detaches
   surviving legacy symlinks into regular local files.
 
 Browser, SSH, device and project actions in the shell helpers run only when
