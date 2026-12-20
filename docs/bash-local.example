@@ -1,0 +1,13 @@
+# Copy to ~/.config/ubuntu-setup/bash-local and set values for your own machine.
+# The shared Bash startup sources this file for interactive Bash sessions.
+# Keep any private settings outside the repository.
+
+# export port=/dev/ttyACM0
+# export port1=/dev/ttyUSB1
+# export port2=/dev/ttyUSB2
+# export remote_host=user@host
+# alias sshremote='ssh "$remote_host"'
+# export headset_mac=XX:XX:XX:XX:XX:XX
+# alias connect_headset='bluetoothctl connect "$headset_mac"'
+# alias disconnect_headset='bluetoothctl disconnect "$headset_mac"'
+# alias tunnel='ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 your-ssh-host'
